@@ -10,8 +10,8 @@
     </PropertyGroup>
 	
     <ItemGroup>
-		<PackageReference Include="nunit.engine.api" Version="$(EngineVersion)" />
-		<PackageReference Include="nunit.extensibility.api" Version="$(EngineVersion)" />
+		<PackageReference Include="NUnit.Engine.Api" />
+		<PackageReference Include="NUnit.Extensibility.Api" />
 	</ItemGroup>
 	
 </Project>

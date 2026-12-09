@@ -14,9 +14,9 @@
     </ItemGroup>
   
 	<ItemGroup>
-        <PackageReference Include="nunit.engine.api" Version="$(EngineVersion)" />
-        <PackageReference Include="NUnit" Version="$(NUnitVersion)" />
-	    <PackageReference Include="NUnitLite" Version="$(NUnitVersion)" />
+        <PackageReference Include="NUnit.Engine.Api" />
+        <PackageReference Include="NUnit" />
+	    <PackageReference Include="NUnitLite" />
     </ItemGroup>
 	
     <ItemGroup>

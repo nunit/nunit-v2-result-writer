@@ -1,0 +1,15 @@
+<Project>
+
+	<PropertyGroup>
+		<ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+		<CentralPackageTransitiveVersionPinningEnabled>true</CentralPackageTransitiveVersionPinningEnabled>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageVersion Include="NUnit" Version="4.6.1" />
+		<PackageVersion Include="NUnitLite" Version="4.6.1" />
+		<PackageVersion Include="NUnit.Engine.Api" Version="4.0.0-beta.102" />
+		<PackageVersion Include="NUnit.Extensibility.Api" Version="4.0.0-beta.7" />
+	</ItemGroup>
+
+</Project>
