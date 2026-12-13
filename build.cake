@@ -1,26 +1,24 @@
-#tool nuget:?package=NUnit.ConsoleRunner&version=4.0.0-beta.2.3
-#tool dotnet:?package=NUnit.ConsoleRunner.NetCore&version=4.0.0-beta.2.3
+#tool nuget:?package=NUnit.ConsoleRunner&version=4.0.0-beta.5
 
 // Load the recipe
-#load nuget:?package=NUnit.Cake.Recipe&version=2.0.0-beta.4.2
+#load nuget:?package=NUnit.Cake.Recipe&version=2.0.0-beta.6
 // Comment out above line and uncomment below for local tests of recipe changes
 //#load ../NUnit.Cake.Recipe/recipe/*.cake
 
 static readonly ExtensionSpecifier[] AGENTS = [
-    new("NUnit.Extension.Net462PluggableAgent", "nunit-extension-net462-pluggable-agent", "4.1.1"),
-    new("NUnit.Extension.Net80PluggableAgent", "nunit-extension-net80-pluggable-agent", "4.1.1"),
-    new("NUnit.Extension.Net90PluggableAgent", "nunit-extension-net90-pluggable-agent", "4.1.1") ];
+    new("NUnit.Extension.Net462PluggableAgent", "nunit-extension-net462-pluggable-agent", "4.1.2"),
+    new("NUnit.Extension.Net80PluggableAgent", "nunit-extension-net80-pluggable-agent", "4.1.3"),
+    new("NUnit.Extension.Net90PluggableAgent", "nunit-extension-net90-pluggable-agent", "4.1.2") ];
 
+// The standard console runs every package test. The .NET console (NUnit4DotNetRunner)
+// is left out until nunit/NUnit.Cake.Recipe#142 is fixed.
 static readonly IPackageTestRunner StandardRunner =
-    new NUnitConsoleRunner("NUnit.ConsoleRunner", "4.0.0-beta.2.3") { Dependencies = AGENTS };
-
-static readonly IPackageTestRunner DotNetRunner =
-    new NUnit4DotNetRunner("NUnit.ConsoleRunner.NetCore", "4.0.0-beta.2.3") { Dependencies = AGENTS };
+    new NUnitConsoleRunner("NUnit.ConsoleRunner", "4.0.0-beta.5") { Dependencies = AGENTS };
 
 // Initialize BuildSettings
 BuildSettings.Initialize(
     Context,
-    "NUnit Project Loader",
+    "NUnit V2 Result Writer",
     "nunit-v2-result-writer",
     solutionFile: "nunit-v2-result-writer.sln",
 	unitTestRunner: new NUnitLiteRunner(),
@@ -37,7 +35,7 @@ PackageTest[] PackageTests = new PackageTest[]
 		Arguments = $"net462/mock-assembly.dll --result={NUNIT3_RESULT_FILE} --result={NUNIT2_RESULT_FILE};format=nunit2",
 		ExpectedResult = new ExpectedResult("Failed")
 		{
-		 	Assemblies = new[] { new ExpectedAssemblyResult("mock-assembly.dll", "net-4.6.2") }
+		 	Assemblies = new[] { new ExpectedAssemblyResult("mock-assembly.dll", ".NETFramework,Version=v4.6.2") }
 		},
 		TestRunner = StandardRunner
 	},
@@ -48,7 +46,7 @@ PackageTest[] PackageTests = new PackageTest[]
 		Arguments = $"net6.0/mock-assembly.dll --result={NUNIT3_RESULT_FILE} --result={NUNIT2_RESULT_FILE};format=nunit2",
 		ExpectedResult = new ExpectedResult("Failed")
 		{
-		 	Assemblies = new[] { new ExpectedAssemblyResult("mock-assembly.dll", "netcore-6.0") }
+		 	Assemblies = new[] { new ExpectedAssemblyResult("mock-assembly.dll", ".NETCoreApp,Version=v6.0") }
 		}                                                         
 	},
 	
@@ -58,8 +56,8 @@ PackageTest[] PackageTests = new PackageTest[]
 		Arguments = $"net462/mock-assembly.dll net6.0/mock-assembly.dll --result={NUNIT3_RESULT_FILE} --result={NUNIT2_RESULT_FILE};format=nunit2",
 		ExpectedResult =new ExpectedResult("Failed") {
 			Assemblies = new[] {
-				new ExpectedAssemblyResult("mock-assembly.dll", "net-4.6.2"),
-				new ExpectedAssemblyResult("mock-assembly.dll", "netcore-6.0")
+				new ExpectedAssemblyResult("mock-assembly.dll", ".NETFramework,Version=v4.6.2"),
+				new ExpectedAssemblyResult("mock-assembly.dll", ".NETCoreApp,Version=v6.0")
 			}
 		},
 		TestRunner = StandardRunner
@@ -73,8 +71,8 @@ PackageTest[] PackageTests = new PackageTest[]
 	//	ExpectedResult = new ExpectedResult("Failed")
 	//	{
 	//		Assemblies = new[] {
-	//			new ExpectedAssemblyResult("mock-assembly.dll", "net-4.6.2"),
-	//			new ExpectedAssemblyResult("mock-assembly.dll", "netcore-6.0")
+	//			new ExpectedAssemblyResult("mock-assembly.dll", ".NETFramework,Version=v4.6.2"),
+	//			new ExpectedAssemblyResult("mock-assembly.dll", ".NETCoreApp,Version=v6.0")
 	//		}
 	//	},
 	//	ExtensionsNeeded = new[] { KnownExtensions.NUnitProjectLoader.SetVersion("3.8.0") }
@@ -92,11 +90,12 @@ BuildSettings.Packages.Add(
 		checks: new PackageCheck[] {
 			HasFiles("LICENSE.txt", "nunit_256.png"),
 			HasDirectory("tools/net462").WithFile("nunit-v2-result-writer.dll"),
+			HasDirectory("tools/net462").WithFile("nunit-v2-result-writer.dll"),
 			HasDirectory("tools/net462").WithFile("nunit.engine.api.dll"),
 			HasDirectory("tools/net6.0").WithFile("nunit-v2-result-writer.dll"),
 			HasDirectory("tools/net6.0").WithFile("nunit.engine.api.dll") },
 		tests: PackageTests,
-		testRunners: [StandardRunner, DotNetRunner]
+		testRunners: [StandardRunner]
     ));
 
 //////////////////////////////////////////////////////////////////////
@@ -105,15 +104,16 @@ BuildSettings.Packages.Add(
 
 BuildSettings.Packages.Add(
 	new ChocolateyPackage(
-		"nunit-extension-nunit-v2-rgitesult-writer",
+		"nunit-extension-nunit-v2-result-writer",
 		source: "choco/nunit-v2-result-writer.nuspec",
 		checks: new PackageCheck[] {
 			HasDirectory("tools").WithFiles("LICENSE.txt", "VERIFICATION.txt", "nunit_256.png", "nunit-v2-result-writer.legacy.addins"),
+			HasDirectory("tools/net462").WithFile("nunit-v2-result-writer.dll"),
 			HasDirectory("tools/net462").WithFile("nunit.engine.api.dll"),
 			HasDirectory("tools/net6.0").WithFile("nunit-v2-result-writer.dll"),
 			HasDirectory("tools/net6.0").WithFile("nunit.engine.api.dll") },
 		tests: PackageTests,
-		testRunners: [StandardRunner, DotNetRunner]
+		testRunners: [StandardRunner]
     ));
 
 //////////////////////////////////////////////////////////////////////
